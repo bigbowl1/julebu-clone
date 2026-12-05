@@ -1,0 +1,20 @@
+{
+  "appId": "com.julebu.sentencequest",
+  "appName": "句乐派",
+  "webDir": "dist",
+  "server": {
+    "url": "https://a2d78e3625908621f.app.workbuddy.host/?sharecode=PQF4QYVWV6",
+    "allowNavigation": ["*"]
+  },
+  "ios": {
+    "contentInset": "always",
+    "scrollEnabled": true,
+    "scheme": "capacitor"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "backgroundColor": "#ffffff"
+    }
+  }
+}

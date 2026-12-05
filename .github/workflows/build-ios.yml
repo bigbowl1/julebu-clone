@@ -1,0 +1,60 @@
+name: Build iOS IPA
+
+# 在 GitHub 云端 macOS 机器上编译 IPA，无需本地 Mac。
+# 触发方式：Git 打 tag（如 git tag ios-v1 && git push --tags）或手动在 Actions 页面 Run workflow。
+on:
+  push:
+    tags:
+      - 'ios-*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安装 pnpm
+        run: corepack enable && corepack prepare pnpm@latest --activate
+
+      - name: 安装前端依赖并构建
+        run: pnpm install && pnpm build && npx cap sync ios
+
+      - name: 安装 CocoaPods
+        run: pod install --repo-update
+        working-directory: ios/App
+
+      - name: 归档（ad-hoc 签名，无需开发者账号）
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App \
+            -configuration Release \
+            -archivePath build/App.xcarchive \
+            -allowProvisioningUpdates \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+
+      - name: 导出 IPA
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath build/App.xcarchive \
+            -exportOptionsPlist ios-build/ExportOptions.plist \
+            -exportPath build/ipa \
+            -allowProvisioningUpdates
+
+      - name: 重命名 IPA
+        run: cp build/ipa/*.ipa build/句乐派.ipa
+
+      - name: 上传 IPA 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: 句乐派-IPA
+          path: build/句乐派.ipa
+          retention-days: 90
